@@ -1,80 +1,39 @@
 // ============================================================
-// app.js - Servicio web VerdaFlow: registro e inicio de sesión
+// app.js - Aplicación Express de VerdaFlow
 // Autora: MARIA JIMENEZ (GitHub: mariajm93)
-// Evidencia: AA5 - EV01 "Diseño y desarrollo de servicios web"
+// Evidencia: AA5 - Diseño y desarrollo de servicios web
+// Aquí se configuran los middlewares y se montan las rutas.
 // ============================================================
 const express = require('express');
-const bcrypt = require('bcryptjs');
-const { buscarUsuario, crearUsuario } = require('./usuarios');
 
 const app = express();
-const PUERTO = process.env.PORT || 3000;
 
-// Permite recibir datos en formato JSON en el cuerpo de la petición
+// Permite recibir datos en formato JSON
 app.use(express.json());
 
-// ------------------------------------------------------------
-// GET /  -> Ruta de prueba para verificar que el servicio está activo
-// ------------------------------------------------------------
+// Ruta de prueba: verifica que el servicio esté activo
 app.get('/', (req, res) => {
-  res.json({ servicio: 'VerdaFlow API', estado: 'activo' });
+  res.json({ servicio: 'VerdaFlow API', version: '2.0.0', estado: 'activo' });
 });
 
-// ------------------------------------------------------------
-// POST /api/registro  -> Crea un usuario nuevo
-// Cuerpo esperado: { "usuario": "maria", "password": "123456" }
-// ------------------------------------------------------------
-app.post('/api/registro', async (req, res) => {
-  const { usuario, password } = req.body;
+// Rutas de cada módulo del software
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/productos', require('./routes/productos'));
+app.use('/api/proveedores', require('./routes/proveedores'));
+app.use('/api/solicitudes', require('./routes/solicitudes'));
+app.use('/api/ventas', require('./routes/ventas'));
+app.use('/api/costos', require('./routes/costos'));
+app.use('/api/reportes', require('./routes/reportes'));
 
-  // Validación: ambos campos son obligatorios
-  if (!usuario || !password) {
-    return res.status(400).json({ mensaje: 'Usuario y contraseña son obligatorios' });
-  }
-
-  // Validación: longitud mínima de la contraseña
-  if (password.length < 6) {
-    return res.status(400).json({ mensaje: 'La contraseña debe tener mínimo 6 caracteres' });
-  }
-
-  // Validación: el usuario no debe existir previamente
-  if (buscarUsuario(usuario)) {
-    return res.status(409).json({ mensaje: 'El usuario ya existe' });
-  }
-
-  // La contraseña se encripta antes de guardarla (nunca en texto plano)
-  const passwordHash = await bcrypt.hash(password, 10);
-  crearUsuario(usuario, passwordHash);
-
-  res.status(201).json({ mensaje: 'Usuario registrado correctamente' });
+// Ruta no encontrada
+app.use((req, res) => {
+  res.status(404).json({ mensaje: 'Ruta no encontrada' });
 });
 
-// ------------------------------------------------------------
-// POST /api/login  -> Autentica un usuario existente
-// Cuerpo esperado: { "usuario": "maria", "password": "123456" }
-// ------------------------------------------------------------
-app.post('/api/login', async (req, res) => {
-  const { usuario, password } = req.body;
-
-  // Validación: ambos campos son obligatorios
-  if (!usuario || !password) {
-    return res.status(400).json({ mensaje: 'Usuario y contraseña son obligatorios' });
-  }
-
-  // Se busca el usuario y se compara la contraseña con el hash guardado
-  const encontrado = buscarUsuario(usuario);
-  const valido = encontrado && (await bcrypt.compare(password, encontrado.passwordHash));
-
-  // Si algo falla, se devuelve error de autenticación (sin indicar qué dato falló)
-  if (!valido) {
-    return res.status(401).json({ mensaje: 'Error en la autenticación' });
-  }
-
-  // Credenciales correctas
-  res.status(200).json({ mensaje: 'Autenticación satisfactoria' });
+// Manejo general de errores (JSON mal formado, fallos inesperados)
+app.use((err, req, res, next) => {
+  const estado = err.status || 500;
+  res.status(estado).json({ mensaje: estado === 400 ? 'JSON inválido' : 'Error interno del servidor' });
 });
 
-// Inicia el servidor
-app.listen(PUERTO, () => {
-  console.log(`VerdaFlow API escuchando en http://localhost:${PUERTO}`);
-});
+module.exports = app;
