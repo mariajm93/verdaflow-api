@@ -1,12 +1,14 @@
-# VerdaFlow API – Registro e inicio de sesión
+# VerdaFlow API
 
-Servicio web (API REST) para registrar usuarios e iniciar sesión en **VerdaFlow**, la aplicación de gestión para cafetería.
+API REST de **VerdaFlow**, aplicación de gestión para una cafetería, con acceso por roles (administrador y empleado).
 
 **Autora:** MARIA JIMENEZ – GitHub: [mariajm93](https://github.com/mariajm93)
-**Evidencia:** AA5 – EV01 – Diseño y desarrollo de servicios web
+
+## Módulos
+Autenticación (registro e inicio de sesión) · Inventario · Proveedores · Solicitudes de abastecimiento · Ventas · Costos de preparación · Reportes.
 
 ## Tecnologías
-Node.js, Express, bcryptjs (encriptación de contraseñas), Git.
+Node.js, Express, bcryptjs (contraseñas encriptadas), jsonwebtoken (sesión con token), Git.
 
 ## Instalación y ejecución
 ```bash
@@ -15,43 +17,23 @@ npm start
 ```
 El servicio queda en `http://localhost:3000`.
 
-## Endpoints
+Variables opcionales: `PORT`, `JWT_SECRET`, `CODIGO_ADMIN` (por defecto `VERDAFLOW-ADMIN`).
 
-| Método | Ruta | Descripción |
-|--------|------|-------------|
-| GET | `/` | Verifica que el servicio esté activo |
-| POST | `/api/registro` | Registra un usuario |
-| POST | `/api/login` | Inicia sesión |
-
-Cuerpo (JSON) para registro y login:
-```json
-{ "usuario": "maria", "password": "123456" }
-```
-
-### Respuestas
-| Caso | Código | Mensaje |
-|------|--------|---------|
-| Registro exitoso | 201 | Usuario registrado correctamente |
-| Usuario ya existe | 409 | El usuario ya existe |
-| Faltan datos / contraseña corta | 400 | Mensaje de validación |
-| Login correcto | 200 | **Autenticación satisfactoria** |
-| Login incorrecto | 401 | **Error en la autenticación** |
-
-## Pruebas con curl
-```bash
-curl -X POST http://localhost:3000/api/registro -H "Content-Type: application/json" -d '{"usuario":"maria","password":"123456"}'
-curl -X POST http://localhost:3000/api/login    -H "Content-Type: application/json" -d '{"usuario":"maria","password":"123456"}'
-curl -X POST http://localhost:3000/api/login    -H "Content-Type: application/json" -d '{"usuario":"maria","password":"mala"}'
-```
-Las mismas pruebas se pueden hacer en Postman.
+## Documentación
+La documentación de cada servicio (rutas, roles, cuerpos y respuestas) está en [`docs/DOCUMENTACION_API.md`](docs/DOCUMENTACION_API.md).
 
 ## Estructura
 ```
 verdaflow-api/
 ├── src/
-│   ├── app.js        # Servidor y rutas (registro, login)
-│   └── usuarios.js   # Almacenamiento de usuarios (JSON)
-├── data/             # Aquí se crea usuarios.json
-├── package.json
-└── README.md
+│   ├── app.js            # Configuración de Express y rutas
+│   ├── server.js         # Inicio del servidor
+│   ├── config.js         # Configuración
+│   ├── db.js             # Almacenamiento en archivos JSON
+│   ├── util.js           # Validaciones y funciones de ayuda
+│   ├── middleware/auth.js
+│   └── routes/           # auth, productos, proveedores, solicitudes, ventas, costos, reportes
+├── data/                 # Aquí se crean los archivos JSON de datos
+├── docs/DOCUMENTACION_API.md
+└── package.json
 ```
