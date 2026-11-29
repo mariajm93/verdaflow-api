@@ -1,15 +1,16 @@
 {
   "name": "verdaflow-api",
-  "version": "1.0.0",
-  "description": "Servicio web de registro e inicio de sesión de VerdaFlow (app de gestión para cafetería)",
-  "main": "src/app.js",
+  "version": "2.0.0",
+  "description": "API REST de VerdaFlow: aplicación de gestión para cafetería (inventario, proveedores, solicitudes, ventas, costos y reportes)",
+  "main": "src/server.js",
   "scripts": {
-    "start": "node src/app.js"
+    "start": "node src/server.js"
   },
   "author": "MARIA JIMENEZ (mariajm93)",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^2.4.3",
-    "express": "^4.19.2"
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
   }
 }
